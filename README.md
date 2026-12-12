@@ -105,6 +105,8 @@ If a shipped tool does this, the honest answer is that this repo narrows again, 
 
 ## The picture
 
+![the demo's legs — one current leg travelling to the tool it was replaced by](docs/glance.png)
+
 `repertoire glance` prints an SVG — one column per leg, the end at the bottom, `RETIRED` as the one terminal node. It needs no renderer, no font and no network; `--png` runs the renderer your config declares.
 
 ## Languages
