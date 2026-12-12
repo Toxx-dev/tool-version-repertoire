@@ -1,0 +1,46 @@
+{
+  "_readme": "A rename that names a successor — the two-legged path.",
+  "tree": ".",
+  "pages": {
+    "map": "MAP.md",
+    "log": "LOG.md"
+  },
+  "scan": [
+    "tools"
+  ],
+  "depth": 3,
+  "code": [
+    ".mjs"
+  ],
+  "pathRoots": [
+    {
+      "prefix": "tools\\",
+      "base": "tools",
+      "strip": true
+    }
+  ],
+  "retired": {
+    "roots": [
+      "tools/_retired"
+    ],
+    "date": "YYYY-MM-DD",
+    "marks": [
+      "_retired"
+    ]
+  },
+  "vendor": [
+    "node_modules",
+    "venv",
+    ".venv",
+    "site-packages",
+    "__pycache__"
+  ],
+  "successors": [
+    "survives as",
+    "re-homes? into",
+    "replaced by",
+    "taken? (?:over )?by",
+    "succeeds?"
+  ],
+  "member": "`([^`]+)`'s (?:live |last )?(?:half|part) survives as\\s+`([^`]+)`"
+}

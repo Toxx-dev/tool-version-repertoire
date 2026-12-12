@@ -1,0 +1,35 @@
+{
+  "name": "tool-version-repertoire",
+  "version": "0.1.0",
+  "description": "Where does a tool path sit on its leg, and what replaced it? Reads a hand-kept map page, a settlement log and a dated archive, and answers for one path at a time.",
+  "type": "module",
+  "bin": {
+    "repertoire": "repertoire.mjs"
+  },
+  "files": [
+    "repertoire.mjs",
+    "lib/",
+    "repertoire.config.example.json",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "test": "node check.mjs && node bench.mjs",
+    "demo": "node repertoire.mjs roster --config examples/one-tree/config.json"
+  },
+  "keywords": [
+    "tooling",
+    "inventory",
+    "deprecation",
+    "versioning",
+    "documentation"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Toxx-dev/tool-version-repertoire.git"
+  }
+}

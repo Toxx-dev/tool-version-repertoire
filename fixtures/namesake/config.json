@@ -1,0 +1,46 @@
+{
+  "_readme": "A successor whose name is the tool's own — the shape a substring test refuses.",
+  "tree": ".",
+  "pages": {
+    "map": "MAP.md",
+    "log": "LOG.md"
+  },
+  "scan": [
+    "tools"
+  ],
+  "depth": 3,
+  "code": [
+    ".mjs"
+  ],
+  "pathRoots": [
+    {
+      "prefix": "tools\\",
+      "base": "tools",
+      "strip": true
+    }
+  ],
+  "retired": {
+    "roots": [
+      "tools/_retired"
+    ],
+    "date": "YYYY-MM-DD",
+    "marks": [
+      "_retired"
+    ]
+  },
+  "vendor": [
+    "node_modules",
+    "venv",
+    ".venv",
+    "site-packages",
+    "__pycache__"
+  ],
+  "successors": [
+    "survives as",
+    "re-homes? into",
+    "replaced by",
+    "taken? (?:over )?by",
+    "succeeds?"
+  ],
+  "member": "`([^`]+)`'s (?:live |last )?(?:half|part) survives as\\s+`([^`]+)`"
+}
