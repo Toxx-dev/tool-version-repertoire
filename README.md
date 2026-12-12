@@ -125,11 +125,11 @@ If a shipped tool does this, the honest answer is that this repo narrows again, 
 ## Languages
 
 - **EN** — Where does a tool path sit on its leg, and what replaced it? Reads a hand-kept map page, a settlement log and a dated archive, and answers for one path at a time. Silence means current, and only current.
-- **zh-CN** — 一个工具路径处在它那段生命周期的哪一步，又是被什么替代的？它读取手工维护的工具清单页、退役记录和按日期存档的归档目录，一次回答一个路径。沉默表示它仍是当前版本——且仅当如此。
-- **ja** — ツールのパスはその系譜のどこにあり、何に置き換えられたのか。手で管理された一覧ページ、退役を記録したログ、日付ごとのアーカイブを読み、一度に一つのパスに答えます。無言は「現行」を意味し、それ以外では決して無言になりません。
-- **ko** — 이 도구 경로는 수명 주기의 어디에 있고, 무엇으로 대체되었나요? 손으로 관리하는 도구 목록 페이지와 은퇴 기록, 날짜별 보관 폴더를 읽어 한 번에 한 경로씩 답합니다. 침묵은 현행을 뜻하며, 그 경우에만 침묵합니다.
+- **zh-CN** — 一个工具路径处在生命周期的哪个阶段，又是被什么替代的？该工具会读取手工维护的工具清单页面、退役记录和按日期归档的目录，每次只针对一个路径作答。没有输出意味着它仍是现行版本——而且只有在这种情况下才会没有输出。
+- **ja** — ツールのパスはライフサイクルのどの段階にあり、何に置き換えられたのでしょうか。手作業で管理されたツール一覧ページ、退役を記録したログ、日付ごとのアーカイブを読み、一度に一つのパスについてだけ答えます。何も出力しないことは「現行」を意味し、それ以外の場合には出力が空になることはありません。
+- **ko** — 도구 경로는 수명 주기의 어느 단계에 있고, 무엇으로 대체되었나요? 수작업으로 관리하는 도구 목록 페이지와 퇴역 기록, 날짜별 아카이브를 읽어 한 번에 하나의 경로에 대해서만 답합니다. 아무것도 출력하지 않는다는 것은 현행 버전을 뜻하며, 그 경우에만 아무것도 출력하지 않습니다.
 
-The English description is the one this repo is checked in; the other three are summaries, kept short on purpose.
+The English is the claim; the other three are summaries, kept short on purpose — each read back into English by a reader who did not see the source, and corrected where it drifted.
 
 ## Tests
 
