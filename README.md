@@ -8,6 +8,8 @@ Where does a tool path sit on its leg, and what replaced it?
 
 [![ci](https://github.com/Toxx-dev/tool-version-repertoire/actions/workflows/ci.yml/badge.svg)](https://github.com/Toxx-dev/tool-version-repertoire/actions/workflows/ci.yml)
 
+**Run it, in a browser:** [huggingface.co/spaces/Toxx-dev/tool-version-repertoire](https://huggingface.co/spaces/Toxx-dev/tool-version-repertoire) — this CLI, run against two sample trees, with the command printed beside its output.
+
 ## The first screen
 
 *From a clone, with nothing installed:*
