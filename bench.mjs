@@ -22,19 +22,21 @@ import { fileURLToPath } from 'node:url';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const CLI = path.join(HERE, 'repertoire.mjs');
+const baseName = (p) => String(p).split(/[\\/]/).filter(Boolean).pop() || '';
 
 const CASES = [
   // ── the five plain states ─────────────────────────────────────────────────────────────────────
   {
     name: 'a leg with a successor reads CURRENT and names it',
     fixture: 'successor',
-    want: { roster: 1, legs: 1, kinds: ['current'], endTail: 'runner.mjs', struck: 1, neg: 0, unanswered: 0, warn: '', measured: true },
+    want: { roster: 1, legs: 1, kinds: ['current'], endTail: 'runner.mjs', struck: 1, neg: 0, unanswered: 0, warn: '', measured: true, unlisted: 0 },
     text: ['CURRENT  old-runner', '→ tools\\runner.mjs'],
   },
   {
     name: 'a RETIRED-* file is struck, not invisible',
     fixture: 'retired-file',
-    want: { roster: 1, legs: 1, kinds: ['retired'], instance: 'RETIRED-draft.mjs', neg: 0, warn: '', measured: true },
+    want: { roster: 1, legs: 1, kinds: ['retired'], instance: 'RETIRED-draft.mjs', neg: 0, warn: '', measured: true, unlisted: 0 },
+    ask: [['tools\\RETIRED-draft.mjs', 'was retired']],
   },
   {
     name: 'a wholly table-shaped map warns, never reads as empty',
@@ -107,6 +109,30 @@ const CASES = [
     fixture: 'rename-successor',
     want: { legs: 1, kinds: ['current'], endTail: 'current.mjs', struck: 1 },
   },
+
+  // ── the boundaries the branch list above never touches ────────────────────────────────────────
+  {
+    name: 'a successor that names a folder reads DANGLING — a folder is not a tool',
+    fixture: 'folder-end',
+    want: { legs: 1, kinds: ['dangling'], endTail: 'bundle' },
+  },
+  {
+    name: 'one bare name answering two files is ambiguous, and never resolved',
+    fixture: 'two-names',
+    want: { roster: 1, ambiguousCount: 1, unlisted: 0 },
+    ask: [['runner', 'names 2 files']],
+  },
+  {
+    name: 'a map page that is not on disk warns, never reads as an empty repo',
+    fixture: 'no-map',
+    want: { roster: 0, warn: 'missing', measured: false },
+    text: ['pages.map points at MAP.md, which is not on disk'],
+  },
+  {
+    name: 'a record that names the leg itself reads RETIRED — identity, never containment',
+    fixture: 'self-reference',
+    want: { legs: 1, kinds: ['retired'], endTail: 'RETIRED' },
+  },
 ];
 
 // ── the run-time tree: nothing to key a fake report to ─────────────────────────────────────────
@@ -147,6 +173,12 @@ function run(cfgPath, extra = []) {
   return { status: r.status, out: r.stdout || '', err: r.stderr || '' };
 }
 
+/** The verb the tool is named for is driven too — the report alone never asks a question. */
+function ask(cfgPath, target) {
+  const r = spawnSync(process.execPath, [CLI, 'ask', target, '--config', cfgPath], { encoding: 'utf8' });
+  return { status: r.status, out: (r.stdout || '').trim(), err: r.stderr || '' };
+}
+
 function report(cfgPath) {
   const r = run(cfgPath, ['--report']);
   if (r.status !== 0) return { err: (r.err || '').trim() || `exit ${r.status}` };
@@ -163,7 +195,7 @@ function check(want, rep) {
   if ('roster' in want) eq('roster', rep.roster.length, want.roster);
   if ('legs' in want) eq('legs', rep.legs.length, want.legs);
   if ('kinds' in want) eq('kinds', rep.legs.map((l) => l.kind).join(','), want.kinds.join(','));
-  if ('endTail' in want) eq('end', path.basename(String(rep.legs[0]?.at || '')), want.endTail);
+  if ('endTail' in want) eq('end', baseName(String(rep.legs[0]?.at || '')), want.endTail);
   if ('instance' in want) eq('instance', rep.legs[0]?.instance, want.instance);
   if ('declaredFalse' in want) eq('declared:false', rep.legs.filter((l) => !l.declared).length, want.declaredFalse);
   if ('struck' in want) eq('struck', rep.sweep.struck, want.struck);
@@ -171,6 +203,8 @@ function check(want, rep) {
   if ('unanswered' in want) eq('unanswered', rep.sweep.unanswered, want.unanswered);
   if ('warn' in want) eq('warn', String(rep.map.warn), want.warn);
   if ('measured' in want) eq('measured', !!rep.measured, want.measured);
+  if ('unlisted' in want) eq('unlisted', rep.counts.unlisted, want.unlisted);
+  if ('ambiguousCount' in want) eq('ambiguous', rep.counts.ambiguous, want.ambiguousCount);
   return bad;
 }
 
@@ -186,6 +220,11 @@ for (const c of CASES) {
   const bad = check(c.want, rep);
   const text = run(cfg).out;
   for (const needle of c.text || []) if (!text.includes(needle)) bad.push(`text missing: ${JSON.stringify(needle)}`);
+  for (const [target, needle] of c.ask || []) {
+    const a = ask(cfg, target);
+    if (a.status !== 0) bad.push(`ask ${target} exited ${a.status}`);
+    if (!a.out.includes(needle)) bad.push(`ask ${target}: ${JSON.stringify(a.out)} lacks ${JSON.stringify(needle)}`);
+  }
   if (bad.length) fail(c.name, bad.join('\n      '));
   else console.log(`  ✓ ${c.name}`);
 }

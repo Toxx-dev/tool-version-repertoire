@@ -118,13 +118,38 @@ const TREES = {
     'tools/solo.mjs': tool('solo'),
   },
 
-  // a mark at the archive root, where no dated folder covers it.
-  'archive-root': {
-    'config.json': config('A mark parked at the archive root — one dated leg and one undated mark.'),
-    'MAP.md': `# MAP — the archive-root fixture\n\n## The tools\n\n- \`tools\\_retired\\dated-2026-03-01\\\` — struck 2026-03-01, no successor named.\n- \`tools\\_retired\\RETIRED-old.ps1\\\` — a Startup script parked with the mark on it.\n`,
-    'LOG.md': `# LOG — the archive-root fixture\n\n## 2026-03-01 — Entry 1 · two retirements, one dated\n\n\`tools\\_retired\\dated-2026-03-01\\\` — struck 2026-03-01. And \`tools\\_retired\\RETIRED-old.ps1\` — parked.\n`,
-    'tools/_retired/dated-2026-03-01/dated.mjs': tool('dated'),
-    'tools/_retired/RETIRED-old.ps1': `# a fixture Startup script, struck by its name.\n`,
+  // a successor that names a folder: a leg ends at a file, never a directory.
+  'folder-end': {
+    'config.json': config('A successor that names a folder — a folder is not a tool.'),
+    'MAP.md': `# MAP — the folder-end fixture\n\n## The tools\n\n- \`tools\\_retired\\old-2026-01-05\\\` — struck 2026-01-05 and replaced by \`tools\\bundle\`.\n- \`tools\\bundle\\x.mjs\` — the tool inside the bundle folder.\n`,
+    'LOG.md': `# LOG — the folder-end fixture\n\n## 2026-01-05 — Entry 1 · the replacement was a folder\n\n\`tools\\_retired\\old-2026-01-05\\\` — struck 2026-01-05; replaced by \`tools\\bundle\`, which is a folder.\n`,
+    'tools/bundle/x.mjs': tool('x'),
+    'tools/_retired/old-2026-01-05/old.mjs': tool('old'),
+  },
+
+  // one bare name, two files: the map must not pick one.
+  'two-names': {
+    'config.json': config('One bare name answering two files — the ambiguity the map must not resolve.'),
+    'MAP.md': `# MAP — the two-names fixture\n\n## The tools\n\n- \`runner\` — the runner, declared by its bare name.\n`,
+    'LOG.md': `# LOG — the two-names fixture\n\n## 2026-01-05 — Entry 1 · nothing to settle\n`,
+    'tools/a/runner.mjs': tool('runner-a'),
+    'tools/b/runner.mjs': tool('runner-b'),
+  },
+
+  // a map page that is not on disk: nothing declared is not nothing to declare.
+  'no-map': {
+    'config.json': config('A page that is not on disk — the warning, never an empty repo.'),
+    'LOG.md': `# LOG — the no-map fixture\n\n## 2026-01-05 — Entry 1 · the map went missing\n\nThe page that names the tools is not here.\n`,
+    'tools/live.mjs': tool('live'),
+  },
+
+  // the record names the leg itself: identity, not containment.
+  'self-reference': {
+    'config.json': config('A leg whose record names its own stem as the successor — identity, not a live half.'),
+    'MAP.md': `# MAP — the self-reference fixture\n\n## The tools\n\n- \`tools\\_retired\\runner-2026-01-05\\\` — struck 2026-01-05 and replaced by \`runner\`.\n- \`tools\\runner.mjs\` — the runner in force.\n`,
+    'LOG.md': `# LOG — the self-reference fixture\n\n## 2026-01-05 — Entry 1 · the runner is replaced\n\n\`tools\\_retired\\runner-2026-01-05\\\` — struck 2026-01-05; replaced by \`runner\`.\n`,
+    'tools/runner.mjs': tool('runner'),
+    'tools/_retired/runner-2026-01-05/runner.mjs': tool('old-runner'),
   },
 };
 
