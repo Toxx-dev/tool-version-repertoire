@@ -183,6 +183,13 @@ const LEGACY = {
     'tools/only.mjs': tool('only'),
     'tools/retired-things-20261017-2313.txt': `a report whose name begins with the word "retired" — not a retired tool.\n`,
   },
+  'archive-root': {
+    'config.json': config('A mark parked at the archive root — one dated leg and one undated mark.'),
+    'MAP.md': `# MAP — the archive-root fixture\n\n## The tools\n\n- \`tools\\_retired\\dated-2026-03-01\\\` — struck 2026-03-01, no successor named.\n- \`tools\\_retired\\RETIRED-old.ps1\\\` — a Startup script parked with the mark on it.\n`,
+    'LOG.md': `# LOG — the archive-root fixture\n\n## 2026-03-01 — Entry 1 · two retirements, one dated\n\n\`tools\\_retired\\dated-2026-03-01\\\` — struck 2026-03-01. And \`tools\\_retired\\RETIRED-old.ps1\` — parked.\n`,
+    'tools/_retired/dated-2026-03-01/dated.mjs': tool('dated'),
+    'tools/_retired/RETIRED-old.ps1': `# a fixture Startup script, struck by its name.\n`,
+  },
 };
 
 const ALL = { ...LEGACY, ...TREES };

@@ -134,8 +134,15 @@ const MUTATIONS = [
     find: "const neg = rows.filter((r) => r.side === 'struck' && !r.ok);",
     replace: 'const neg = [];',
     label: 'the false-negative count is forced empty',
-    sees: 'nothing — a correct matcher warns every struck path, so the count is 0 in every fixture',
+    sees: 'nothing — the matcher warns every struck path by construction, so the count is 0 on every tree',
     equiv: true,
+  },
+  {
+    id: 'M16', file: 'lib/verdict.mjs',
+    find: '  if (from === `retired:${t}` || from.startsWith(`retired:${t}/`)) return true;\n  if (to === `tool:${t}` || to.endsWith(`/${t}`)) return true;\n  return !t.includes(\'/\') && nameOf(to) === t;',
+    replace: '  return from.includes(t) || to.includes(t);',
+    label: 'the edge matcher is back to substrings',
+    sees: 'successor (ask t must speak; ask on the archive must name its leg)',
   },
 ];
 
@@ -164,7 +171,7 @@ for (const m of MUTATIONS) {
       continue;
     }
     if (m.equiv) {
-      rows.push({ m, verdict: 'equiv', detail: 'no fixture can tell it apart' });
+      rows.push({ m, verdict: 'equiv', detail: 'the count is 0 on every tree by construction' });
       continue;
     }
 

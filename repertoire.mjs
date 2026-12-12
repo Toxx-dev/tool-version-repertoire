@@ -5,7 +5,7 @@
 //   repertoire roster [--json]        every declaration the map page holds, and whether the disk agrees
 //   repertoire legs [--json]          every struck instance, the end it reaches, and the gaps
 //   repertoire glance [--png [file]]  the legs as a picture (the SVG needs no renderer)
-//   repertoire [config]               the four readings, together
+//   repertoire [config]               the readings together
 //
 // Read-only. It writes nothing but the `--png` file you ask for.
 //
@@ -20,7 +20,7 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 import { loadConfig, read } from './lib/config.mjs';
-import { liveOnDisk, indexByName, where, relOr } from './lib/tree.mjs';
+import { liveOnDisk, indexByName, where, relOr, resolveBare } from './lib/tree.mjs';
 import { deriveRoster, rosterCounts } from './lib/roster.mjs';
 import { struckInstances, deriveLegs, ends, edges, sweep } from './lib/legs.mjs';
 import { stamp, clean } from './lib/verdict.mjs';
@@ -29,6 +29,13 @@ import { screen, askLine, glanceSvg } from './lib/render.mjs';
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const COMMANDS = new Set(['ask', 'roster', 'legs', 'glance']);
 
+// The exit table is a promise: a reading exits 0 or 2, never 1, and never with a stack trace. Any
+// exception that escapes is a usage-shaped fault, so it leaves as one sentence.
+process.on('uncaughtException', (e) => {
+  console.error(`repertoire: ${e && e.message ? e.message : e}`);
+  process.exit(2);
+});
+
 const USAGE = `repertoire — where does this path sit on its leg, and what replaced it?
 
 usage:
@@ -36,7 +43,7 @@ usage:
   repertoire roster [--json]        every declaration the map page holds
   repertoire legs [--json]          every struck instance, its end, and the gaps
   repertoire glance [--png [file]]  the legs as a picture (the SVG needs no renderer)
-  repertoire [config]               the four readings, together
+  repertoire [config]               the readings together
 
 options:
   --config <path>   the config file (default: ./repertoire.config.json)
@@ -115,7 +122,10 @@ function readings() {
 
   const mapText = read(ctx.MAP_FILE);
   const mapExists = fs.existsSync(ctx.MAP_FILE);
-  const tableRows = (mapText.match(/^\s*\|.*\|\s*$/gm) || []).length;
+  // A table row is a line with a declaration in it — the header and the separator are not rows the
+  // reader skipped, and counting them overstated the skip by two.
+  const tableRows = (mapText.match(/^\s*\|.*`.*\|\s*$/gm) || []).length
+    || (mapText.match(/^\s*\|.*\|\s*$/gm) || []).filter((l) => !/^\s*\|[\s:|-]+\|\s*$/.test(l)).length;
   const hasBullets = /^\s*[-*]\s+\S/m.test(mapText);
   const mapWarn = !mapExists ? 'missing'
     : tableRows > 0 ? 'table'
@@ -130,18 +140,36 @@ function readings() {
 
   const s = sweep(ctx, legs, lineList, roster);
   const verdicts = s.rows.reduce((m, r) => ({ ...m, [r.kind]: (m[r.kind] || 0) + 1 }), {});
-  return { ctx, roster, missing, unlisted, ambiguous, struck, legs, lineList, mapWarn, tableRows, sweep: s, verdicts };
+  return { ctx, roster, missing, unlisted, ambiguous, byName, struck, legs, lineList, mapWarn, tableRows, sweep: s, verdicts };
 }
 
 // ── ask · the verdict, one line ─────────────────────────────────────────────────────────────────
 if (cmd === 'ask') {
   if (!target) die('`ask` wants a path or a name — e.g. repertoire ask tools\\runner.mjs');
   const r = readings();
-  // A path inside a struck instance is asked about as that instance — the archived file answers
-  // through its leg, never through a tail that happens to match the live half's name.
-  const parts = String(target).split(/[\\/]/).filter(Boolean);
-  const instance = r.legs.find((x) => parts.includes(x.leg.instance));
-  const asked = instance ? instance.leg.instance : target;
+  const askedName = String(target).replace(/[`]/g, '').trim();
+  let asked = askedName;
+
+  if (/[\\/]/.test(askedName)) {
+    // A path inside a struck instance is asked about as that instance — the archived file answers
+    // through its leg, never through a tail that happens to match the live half's name.
+    const parts = askedName.split(/[\\/]/).filter(Boolean);
+    const instance = r.legs.find((x) => parts.includes(x.leg.instance));
+    if (instance) asked = instance.leg.instance;
+  } else {
+    // A bare name resolves against the disk the way the map's bare names resolve — never by guessing.
+    const resolved = resolveBare(ctx, askedName, r.byName);
+    const byStem = r.legs.filter((x) => x.leg.stem.toLowerCase() === askedName.toLowerCase());
+    if (resolved && !resolved.ambiguous) asked = resolved.reads;
+    else if (!resolved && byStem.length === 1) asked = byStem[0].leg.instance;
+    else if (!resolved && byStem.length > 1) {
+      // more than one leg answers the same stem — say so, never pick one
+      const lines = byStem.map((x) => `${x.leg.instance} (${x.leg.retiredOn || 'undated'} → ${x.kind === 'current' ? relOr(ctx, x.at) : 'RETIRED'})`);
+      console.log(`⚠ ${askedName} names ${byStem.length} legs — ${lines.join(' · ')} — the record does not say which`);
+      process.exit(0);
+    }
+  }
+
   const line = askLine(stamp(asked, r.lineList, r.roster), target);
   if (line) console.log(line);
   process.exit(0);
@@ -224,7 +252,7 @@ if (cmd === 'glance') {
   process.exit(0);
 }
 
-// ── the four readings, together — the bare form, and the bench's machine half ───────────────────
+// ── the readings together — the bare form, and the bench's machine half ───────────────────
 const r = readings();
 
 if (report) {

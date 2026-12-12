@@ -10,16 +10,18 @@ Where does a tool path sit on its leg, and what replaced it?
 
 ## The first screen
 
+*From a clone, with nothing installed:*
+
 ```console
-$ repertoire roster --config examples/one-tree/config.json
+$ node repertoire.mjs roster --config examples/one-tree/config.json
 roster — 2 named · 2 files · 0 folders · 0 missing · 0 ambiguous
   The tools
     file      tools\runner.mjs — the runner in force.
     file      tools\ledger.mjs — the ledger, still in force.
 
-$ repertoire ask tools\runner.mjs --config examples/one-tree/config.json
+$ node repertoire.mjs ask tools\runner.mjs --config examples/one-tree/config.json
 
-$ repertoire ask tools\_retired\runner-2025-11-02\runner.mjs --config examples/one-tree/config.json
+$ node repertoire.mjs ask tools\_retired\runner-2025-11-02\runner.mjs --config examples/one-tree/config.json
 ⚠ runner-2025-11-02 was replaced by runner.mjs (2025-11-02) — the leg's end is runner.mjs
 ```
 
@@ -37,6 +39,8 @@ If the tool page is written as a table, the reader does not read it — and it s
 
 ## The four reads
 
+Shown as the installed `repertoire`; from a clone, `node repertoire.mjs` takes its place.
+
 | command | what it answers |
 | --- | --- |
 | `repertoire ask <path\|name>` | one line — or silence, when the path is current |
@@ -44,17 +48,24 @@ If the tool page is written as a table, the reader does not read it — and it s
 | `repertoire legs [--json]` | every struck instance, the end it reaches, the dangling legs flagged, the gaps printed |
 | `repertoire glance [--png [file]]` | the legs as a picture: one column per leg, the end at the bottom, `RETIRED` as the one terminal node. The SVG needs no renderer |
 
-`repertoire <config>` with no command prints all four readings together; `--report` prints the same readings as JSON.
+`repertoire <config>` with no command prints the roster, the legs and the sweep together; `--report` prints the same readings as JSON.
 
 ## Install
 
+Two ways in.
+
 ```console
+# from a clone
 git clone https://github.com/Toxx-dev/tool-version-repertoire.git
 cd tool-version-repertoire
 node repertoire.mjs --help
+
+# or installed, as `repertoire`
+npm install -g github:Toxx-dev/tool-version-repertoire
+repertoire --help
 ```
 
-The package carries a `repertoire` bin. The global road (`npm install -g github:Toxx-dev/tool-version-repertoire`) is rehearsed before the first tag and written here once it has been run — until then, `node repertoire.mjs` is the whole interface.
+The package ships the CLI, `lib/` and the config example — not `examples/`, so an installed user points `--config` at their own file. (Pointed at the shipped example path, it says the page is not on disk, which is the truthful answer.)
 
 ## The config
 
@@ -123,9 +134,14 @@ The English description is the one this repo is checked in; the other three are 
 ## Tests
 
 ```console
-node check.mjs   # the repo's own claims — the number, the example config, the first screen
-node bench.mjs   # the gate: fourteen planted trees, driven through the CLI
+$ node check.mjs
+check: 14 of 14 claims held
+
+$ node bench.mjs
+bench: 19 held · 0 missed
 ```
+
+`check.mjs` holds the claims; `bench.mjs` is the gate — eighteen planted trees, nineteen cases. `bench/mutate.mjs` plants a defect in the source and runs both gates against it: a mutant that passes is a blind spot, not a pass. CI runs all three on Ubuntu and Windows, because one boundary only one platform can see.
 
 ## Credits
 

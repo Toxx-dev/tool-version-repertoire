@@ -8,6 +8,7 @@
 // Exit 0 when every claim holds · 1 when one fails. A reading is never a failure — only a claim is.
 
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
@@ -136,7 +137,7 @@ claim('the README\'s first screen is the demo\'s own output', () => {
     ['ask', 'tools\\_retired\\runner-2025-11-02\\runner.mjs', '--config', DEMO],
   ].map((args) => {
     const r = run(args);
-    return `$ repertoire ${args.join(' ')}${r.out ? `\n${r.out}` : ''}`;
+    return `$ node repertoire.mjs ${args.join(' ')}${r.out ? `\n${r.out}` : ''}`;
   }).join('\n\n');
   say(readme(), block);
   return `${block.split('\n').length} lines checked verbatim`;
@@ -155,6 +156,26 @@ claim('a usage error is exit 2, as a sentence', () => {
   eq('exit', r.status, 2);
   say(r.err, 'unknown option');
   return 'exit 2';
+});
+
+claim('a page that is a folder is a sentence, not a stack', () => {
+  const cfg = path.join(os.tmpdir(), `repertoire-mapdir-${process.pid}.json`);
+  fs.writeFileSync(cfg, JSON.stringify({ tree: ROOT, pages: { map: path.join(ROOT, 'lib'), log: path.join(ROOT, 'README.md') } }), 'utf8');
+  try {
+    const r = run(['roster', '--config', cfg]);
+    eq('exit', r.status, 2);
+    say(r.err, 'is a folder');
+    return 'exit 2';
+  } finally {
+    fs.rmSync(cfg, { force: true });
+  }
+});
+
+claim('the README shows this check\'s own summary', () => {
+  const total = results.length + 1;                       // this claim counts itself
+  const line = `check: ${total} of ${total} claims held`;
+  say(readme(), line);
+  return line;
 });
 
 // ── the report ──────────────────────────────────────────────────────────────────────────────────

@@ -2,7 +2,6 @@
 // bench.mjs — the repertoire's gate: the instrument's claims, driven through the CLI.
 //
 //   node bench.mjs            all cases
-//   node bench.mjs --house    ...plus a baseline config, when one sits beside this file (house.config.json)
 //
 // Three ways this bench is kept from passing on nothing:
 //   1. every case spawns `repertoire.mjs <fixture>/config.json` — the file a stranger runs, never a
@@ -31,6 +30,7 @@ const CASES = [
     fixture: 'successor',
     want: { roster: 1, legs: 1, kinds: ['current'], endTail: 'runner.mjs', struck: 1, neg: 0, unanswered: 0, warn: '', measured: true, unlisted: 0 },
     text: ['CURRENT  old-runner', '→ tools\\runner.mjs'],
+    ask: [['t', 'not declared'], ['tools\\runner.mjs', '']],
   },
   {
     name: 'a RETIRED-* file is struck, not invisible',
@@ -211,7 +211,7 @@ function check(want, rep) {
 let missed = 0;
 const fail = (name, detail) => { missed += 1; console.log(`  ✗ ${name}\n      ${detail}`); };
 
-console.log(`repertoire — the bench · ${CASES.length + 1 + (process.argv.includes('--house') ? 1 : 0)} cases through the CLI`);
+console.log(`repertoire — the bench · ${CASES.length + 1} cases through the CLI`);
 
 for (const c of CASES) {
   const cfg = path.join(HERE, 'fixtures', c.fixture, 'config.json');
@@ -223,7 +223,8 @@ for (const c of CASES) {
   for (const [target, needle] of c.ask || []) {
     const a = ask(cfg, target);
     if (a.status !== 0) bad.push(`ask ${target} exited ${a.status}`);
-    if (!a.out.includes(needle)) bad.push(`ask ${target}: ${JSON.stringify(a.out)} lacks ${JSON.stringify(needle)}`);
+    if (needle === '') { if (a.out !== '') bad.push(`ask ${target}: expected silence, got ${JSON.stringify(a.out)}`); }
+    else if (!a.out.includes(needle)) bad.push(`ask ${target}: ${JSON.stringify(a.out)} lacks ${JSON.stringify(needle)}`);
   }
   if (bad.length) fail(c.name, bad.join('\n      '));
   else console.log(`  ✓ ${c.name}`);
@@ -246,25 +247,5 @@ for (const c of CASES) {
   }
 }
 
-// ── the baseline (opt-in: it moves with the tree, never with this repo) ───────────────────────
-if (process.argv.includes('--house')) {
-  const name = 'the baseline reading against its recorded numbers';
-  const base = path.join(HERE, 'house.config.json');
-  const { rep, err } = report(base);
-  if (err) fail(name, err);
-  else {
-    const bad = check({
-      roster: 166, legs: 6, struck: 6, neg: 0, unanswered: 0,
-    }, rep);
-    if (rep.counts.missing !== 0) bad.push(`missing ${rep.counts.missing} ≠ 0`);
-    if (rep.counts.unlisted !== 436) bad.push(`unlisted ${rep.counts.unlisted} ≠ 436`);
-    if (rep.counts.ambiguous !== 3) bad.push(`ambiguous ${rep.counts.ambiguous} ≠ 3`);
-    if (bad.length) fail(name, `${bad.join('\n      ')}\n      (a baseline is a reading with a date — re-record it when the tree moves)`);
-    else console.log(`  ✓ ${name}`);
-  }
-} else {
-  console.log('  – the baseline: not run (--house)');
-}
-
-console.log(`bench: ${CASES.length + 1 + (process.argv.includes('--house') ? 1 : 0) - missed} held · ${missed} missed`);
+console.log(`bench: ${CASES.length + 1 - missed} held · ${missed} missed`);
 process.exit(missed ? 1 : 0);
