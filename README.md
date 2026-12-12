@@ -6,6 +6,8 @@ Where does a tool path sit on its leg, and what replaced it?
 
 **Version:** `0.1.0`
 
+[![ci](https://github.com/Toxx-dev/tool-version-repertoire/actions/workflows/ci.yml/badge.svg)](https://github.com/Toxx-dev/tool-version-repertoire/actions/workflows/ci.yml)
+
 ## The first screen
 
 ```console
